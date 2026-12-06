@@ -128,7 +128,7 @@ def bootstrap(args):
         # Cette initialisation est réservée à une instance neuve du lab.
         if not api(args.host, 'authentication/validate', credentials=('admin', 'admin'))['valid']:
             raise RuntimeError('Instance déjà initialisée : conserver ses accès et fournir un état existant.')
-        password = secrets.token_urlsafe(32)
+        password = 'Aa1!' + secrets.token_urlsafe(32)
         api(args.host, 'users/change_password', {'login': 'admin', 'previousPassword': 'admin', 'password': password}, ('admin', 'admin'), post=True)
         state = {'host': args.host, 'admin_password': password}
         save_state(path, state)

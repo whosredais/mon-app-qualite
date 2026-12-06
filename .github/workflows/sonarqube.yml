@@ -47,7 +47,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: maven-reports
+          name: maven-reports-${{ github.run_attempt }}
           path: |
             target/surefire-reports/
             target/site/jacoco/
@@ -90,12 +90,7 @@ jobs:
             --state "$RUNNER_TEMP/sonar-state.json" --github "${gate_args[@]}"
       - name: Build and analyze with Quality Gate
         id: analyze
-        run: >-
-          mvn -B -ntp clean verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
-          -Dsonar.scanner.skipJreProvisioning=true
-          -Dsonar.qualitygate.wait=true
-          -Dsonar.qualitygate.timeout=300
+        run: python3 scripts/analyze_ci.py
       - name: Collect metrics, issues and Quality Gate
         if: always() && steps.bootstrap.outcome == 'success' && steps.analyze.outcome != 'skipped'
         run: python3 scripts/sonar_lab.py collect --state "$RUNNER_TEMP/sonar-state.json"
@@ -103,7 +98,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: sonarqube-evidence
+          name: sonarqube-evidence-${{ github.run_attempt }}
           path: |
             reports/
             target/sonar/report-task.txt
@@ -140,7 +135,4 @@ jobs:
               raise SystemExit('Le runner cloud ne peut pas joindre le localhost de votre PC.')
           PY
       - name: Analyze external SonarQube with Quality Gate
-        run: >-
-          mvn -B -ntp clean verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
-          -Dsonar.qualitygate.wait=true
+        run: python3 scripts/analyze_ci.py

@@ -75,6 +75,8 @@ Le workflow `.github/workflows/sonarqube.yml` :
 
 Cette instance CI est distincte de l'instance locale ; ses tokens ne sont pas interchangeables. Elle est détruite à la fin du job. Les résultats CI se consultent donc dans les artefacts, tandis que le tableau de bord persistant est local.
 
+Les noms des artefacts portent le numéro de tentative (`maven-reports-1`, `sonarqube-evidence-1`, etc.) pour conserver les tentatives séparées. Le mot de passe temporaire respecte systématiquement les catégories exigées par SonarQube. `scripts/analyze_ci.py` relance au plus deux fois une résolution Maven refusée avec HTTP 429 ; il ne relance jamais un Quality Gate rouge.
+
 Les événements de l'énoncé sont conservés : pushes `main`/`develop` et PR vers `main`. Le build fonctionne pour ces événements ; l'analyse Community est limitée à `main`, car cette édition ne prend pas en charge l'analyse native de plusieurs branches et PR. Il ne faut pas présenter un simple build de PR comme une analyse SonarQube de cette PR.
 
 ### Mode instance externe et GitHub Secrets
