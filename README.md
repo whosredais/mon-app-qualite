@@ -100,7 +100,7 @@ Le job externe injecte `${{ secrets.SONAR_TOKEN }}`. Il n'est pas exécuté par 
 
 Les nombres exacts, les règles et le statut du gate sont relevés après analyse ; ils ne sont pas inventés à partir du texte de l'énoncé.
 
-Sur la version installée, le profil par défaut `Sonar way core` n'a signalé aucun problème sur le premier exemple. Pour la seconde analyse, le profil `Lab 7 Java` hérite de ce profil et active explicitement `java:S1481`, `java:S106`, `java:S2068` et `java:S9344`. La règle historique `java:S3518` n'est pas disponible dans cette distribution : la division par zéro est donc également vérifiée à l'exécution. Un défaut complémentaire `valeur & 0` permet d'observer une règle de fiabilité disponible. Ces adaptations sont propres à la version réellement installée.
+Sur la version installée, le profil par défaut `Sonar way core` n'a signalé aucun problème sur le premier exemple. Pour la seconde analyse, le profil `Lab 7 Java` hérite de ce profil et active explicitement `java:S1481`, `java:S106`, `java:S2068`, `java:S6437` et `java:S9344`. La règle historique `java:S3518` n'est pas disponible dans cette distribution : la division par zéro est donc également vérifiée à l'exécution. Un défaut complémentaire `valeur & 0` permet d'observer une règle de fiabilité disponible. Le simple affichage de la chaîne `password` n'a pas déclenché de règle de sécurité dans la version testée ; un objet `PasswordAuthentication` factice avec la même valeur en clair ajoute un contexte d'authentification, sans contacter aucun service. Ces adaptations sont propres à la version réellement installée.
 
 ## Références
 

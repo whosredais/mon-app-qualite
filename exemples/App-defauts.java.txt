@@ -32,4 +32,9 @@ public class App {
     public static int masquerBits(int valeur) {
         return valeur & 0;
     }
+
+    // Aucun service contacté : objet d'authentification factice pour l'analyse.
+    public static java.net.PasswordAuthentication identifiantsFictifs() {
+        return new java.net.PasswordAuthentication("lab-fictif", "admin123".toCharArray());
+    }
 }

@@ -111,7 +111,7 @@ def configure_profile(host, credentials):
         profile = api(host, 'qualityprofiles/create', {'language': 'java', 'name': name}, credentials, post=True)['profile']
         parent = next(p['name'] for p in profiles if p['isDefault'])
         api(host, 'qualityprofiles/change_parent', {'language': 'java', 'qualityProfile': name, 'parentQualityProfile': parent}, credentials, post=True)
-    for rule in ['java:S1481', 'java:S106', 'java:S2068', 'java:S9344']:
+    for rule in ['java:S1481', 'java:S106', 'java:S2068', 'java:S6437', 'java:S9344']:
         api(host, 'qualityprofiles/activate_rule', {'key': profile['key'], 'rule': rule}, credentials, post=True)
     api(host, 'qualityprofiles/add_project', {'language': 'java', 'qualityProfile': name, 'project': PROJECT}, credentials, post=True)
     print('Profil Lab 7 Java assigné : variables inutilisées, sorties console, identifiants en clair et masque nul.', flush=True)

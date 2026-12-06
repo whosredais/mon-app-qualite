@@ -9,3 +9,5 @@ target/
 reports/
 .idea/
 *.iml
+__pycache__/
+*.pyc
