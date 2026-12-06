@@ -96,9 +96,25 @@ def configure_gate(host, credentials):
     gate = next((g for g in existing.get('qualitygates', []) if g['name'] == name), None)
     if gate is None:
         gate = api(host, 'qualitygates/create', {'name': name}, credentials, post=True)
+    details = api(host, 'qualitygates/show', {'name': name}, credentials)
+    if not any(condition.get('metric') == 'coverage' for condition in details.get('conditions', [])):
         api(host, 'qualitygates/create_condition', {'gateName': name, 'metric': 'coverage', 'op': 'LT', 'error': '80'}, credentials, post=True)
     api(host, 'qualitygates/select', {'gateName': name, 'projectKey': PROJECT}, credentials, post=True)
     print('Quality Gate pédagogique assigné : couverture globale >= 80 %.', flush=True)
+
+
+def configure_profile(host, credentials):
+    name = 'Lab 7 Java'
+    profiles = api(host, 'qualityprofiles/search', {'language': 'java'}, credentials)['profiles']
+    profile = next((p for p in profiles if p['name'] == name), None)
+    if profile is None:
+        profile = api(host, 'qualityprofiles/create', {'language': 'java', 'name': name}, credentials, post=True)['profile']
+        parent = next(p['name'] for p in profiles if p['isDefault'])
+        api(host, 'qualityprofiles/change_parent', {'language': 'java', 'qualityProfile': name, 'parentQualityProfile': parent}, credentials, post=True)
+    for rule in ['java:S1481', 'java:S106', 'java:S2068', 'java:S9344']:
+        api(host, 'qualityprofiles/activate_rule', {'key': profile['key'], 'rule': rule}, credentials, post=True)
+    api(host, 'qualityprofiles/add_project', {'language': 'java', 'qualityProfile': name, 'project': PROJECT}, credentials, post=True)
+    print('Profil Lab 7 Java assigné : variables inutilisées, sorties console, identifiants en clair et masque nul.', flush=True)
 
 
 def bootstrap(args):
@@ -125,6 +141,7 @@ def bootstrap(args):
         state['token'] = token
         save_state(path, state)
     if args.gate:
+        configure_profile(args.host, creds)
         configure_gate(args.host, creds)
     gate = api(args.host, 'qualitygates/get_by_project', {'project': PROJECT}, creds)
     print('Projet prêt : ' + PROJECT + ' ; token d’analyse limité au projet et à 7 jours.', flush=True)
@@ -161,7 +178,7 @@ def collect(args):
         'metricKeys': 'bugs,vulnerabilities,code_smells,security_hotspots,coverage,line_coverage,duplicated_lines_density,sqale_index,ncloc,alert_status'
     }, credentials)
     issues = api(args.host, 'issues/search', {'componentKeys': PROJECT, 'ps': '100', 'resolved': 'false'}, credentials)
-    hotspots = api(args.host, 'hotspots/search', {'projectKey': PROJECT, 'ps': '100'}, credentials)
+    hotspots = api(args.host, 'hotspots/search', {'project': PROJECT, 'ps': '100'}, credentials)
     quality_gate = api(args.host, 'qualitygates/project_status', {'projectKey': PROJECT}, credentials)
     applied_gate = api(args.host, 'qualitygates/get_by_project', {'project': PROJECT}, credentials)
     result = {'server': api(args.host, 'system/status'), 'measures': measures, 'issues': issues,
